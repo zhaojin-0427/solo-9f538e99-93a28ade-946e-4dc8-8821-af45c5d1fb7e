@@ -1,0 +1,23 @@
+services:
+  keyboard-midi:
+    build: .
+    container_name: keyboard-midi
+    ports:
+      - "8000:8000"
+    environment:
+      # Comma-separated MIDI channels. The first one starts active, the rest
+      # are idle spares used for borrowing when a patch change has to happen
+      # while the old channel is still finishing notes.
+      MIDI_CHANNELS: "0,1"
+      INITIAL_PROGRAM: "0"
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status == 200 else 1)"
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
